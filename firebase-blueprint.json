@@ -1,0 +1,89 @@
+{
+  "entities": {
+    "content": {
+      "title": "Contenido del Sitio",
+      "description": "Artículos de blog, casos de estudio y noticias para SEO.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Título del artículo" },
+        "category": { "type": "string", "enum": ["Blog", "Case Study", "Servicio", "Noticias"] },
+        "body": { "type": "string", "description": "Cuerpo del contenido en Markdown o HTML" },
+        "author": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "body"]
+    },
+    "leads": {
+      "title": "Leads de Contacto",
+      "description": "Prospectos interesados en servicios.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "company": { "type": "string" },
+        "interest": { "type": "string" },
+        "status": { "type": "string", "enum": ["Nuevo", "Contactado", "Cerrado"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "interest"]
+    },
+    "quotes": {
+      "title": "Cotizaciones",
+      "description": "Presupuestos técnicos para clientes.",
+      "type": "object",
+      "properties": {
+        "clientName": { "type": "string" },
+        "email": { "type": "string" },
+        "total": { "type": "number" },
+        "status": { "type": "string", "enum": ["Borrador", "Enviada", "Aceptada", "Vencida"] },
+        "services": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "projects": {
+      "title": "Proyectos",
+      "description": "Seguimiento de avance de obras digitales.",
+      "type": "object",
+      "properties": {
+        "client": { "type": "string" },
+        "name": { "type": "string" },
+        "progress": { "type": "number" },
+        "status": { "type": "string" },
+        "milestones": { "type": "array" }
+      }
+    },
+    "security_logs": {
+      "title": "Logs de Seguridad",
+      "description": "Registro de eventos críticos y accesos.",
+      "type": "object",
+      "properties": {
+        "event": { "type": "string" },
+        "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "ip": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/content/{contentId}": {
+      "schema": "content",
+      "description": "Colección de artículos para el blog y SEO."
+    },
+    "/leads/{leadId}": {
+      "schema": "leads",
+      "description": "Colección de mensajes y leads de clientes."
+    },
+    "/quotes/{quoteId}": {
+      "schema": "quotes",
+      "description": "Presupuestos técnicos."
+    },
+    "/projects/{projectId}": {
+      "schema": "projects",
+      "description": "Avance de proyectos."
+    },
+    "/security_logs/{logId}": {
+      "schema": "security_logs",
+      "description": "Alertas y accesos."
+    }
+  }
+}

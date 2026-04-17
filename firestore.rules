@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: content
+    // Fields:
+    //   - title: string (req, < 100 chars)
+    //   - category: string (req, Blog|Case Study|Servicio|Noticias)
+    //   - body: string (req, < 10000 chars)
+    //   - author: string
+    //   - createdAt: timestamp
+    //
+    // Collection: leads
+    // Fields:
+    //   - name: string (req)
+    //   - email: string (req)
+    //   - company: string (opt)
+    //   - interest: string (req)
+    //   - status: string (Nuevo|Contactado|Cerrado)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.email == "hernan.villanueva.gutierrez@gmail.com" && request.auth.token.email_verified == true);
+    }
+
+    function isValidContent(data) {
+      return data.keys().hasAll(['title', 'category', 'body']) &&
+             data.title is string && data.title.size() < 100 &&
+             data.category in ['Blog', 'Case Study', 'Servicio', 'Noticias'] &&
+             data.body is string && data.body.size() < 10000;
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll(['name', 'email', 'interest']) &&
+             data.name is string && data.email is string &&
+             data.interest is string;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /content/{contentId} {
+      allow read: if true; // Public can read content for SEO
+      allow create, update, delete: if isAdmin() && isValidContent(request.resource.data);
+    }
+
+    match /leads/{leadId} {
+      allow create: if isValidLead(request.resource.data);
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /quotes/{quoteId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow read: if true; // Public or client can track their progress
+      allow write: if isAdmin();
+    }
+
+    match /security_logs/{logId} {
+      allow create: if true; // Allows internal logging of events
+      allow read, update, delete: if isAdmin();
+    }
+    
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}
